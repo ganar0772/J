@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SISTEMA DE SEGURIDAD</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #000;
+            color: #333;
+            margin: 0;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: none; /* Desactiva gestos del sistema en algunos navegadores */
+        }
+
+        #lock-button {
+            border: 1px solid #1a1a1a;
+            padding: 2rem;
+            border-radius: 1rem;
+            background: linear-gradient(145deg, #0a0a0a, #000);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        #lock-button:active {
+            border-color: #ff0000;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.2);
+        }
+
+        /* Capa de oscuridad total */
+        #blackout {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000; /* Negro puro para pantallas OLED */
+            display: none;
+            z-index: 999999;
+            cursor: none;
+        }
+
+        .text-red { color: #cc0000; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div id="ui">
+        <div id="lock-button">
+            <p class="text-red text-2xl mb-2">WARNING</p>
+            <p class="text-xs uppercase tracking-widest text-gray-500">Do Not Touch</p>
+            <div class="mt-4 text-[10px] text-gray-700 font-mono">
+                EMULAR MODO STANDBY
+            </div>
+        </div>
+    </div>
+
+    <!-- Capa que intenta "ser" la pantalla apagada -->
+    <div id="blackout"></div>
+
+    <script>
+        const btn = document.getElementById('lock-button');
+        const blackout = document.getElementById('blackout');
+        const ui = document.getElementById('ui');
+
+        btn.addEventListener('click', async () => {
+            // 1. Intentar forzar pantalla completa agresiva
+            const docElm = document.documentElement;
+            if (docElm.requestFullscreen) {
+                await docElm.requestFullscreen().catch(e => console.log(e));
+            } else if (docElm.webkitRequestFullscreen) {
+                await docElm.webkitRequestFullscreen().catch(e => console.log(e));
+            }
+
+            // 2. Ocultar la UI y mostrar el blackout
+            ui.style.display = 'none';
+            blackout.style.display = 'block';
+
+            // 3. Bloquear orientación si es posible para evitar que las barras salten
+            if (screen.orientation && screen.orientation.lock) {
+                screen.orientation.lock('portrait').catch(() => {});
+            }
+        });
+
+        // MECANISMO DE SALIDA:
+        // Como no podemos apagar el móvil de verdad, para que no te quedes atrapado
+        // en la broma, toca 4 esquinas o simplemente desliza hacia arriba (gesto del sistema)
+        // Pero para la "víctima", parecerá que el teléfono no responde.
+        blackout.addEventListener('dblclick', () => {
+            blackout.style.display = 'none';
+            ui.style.display = 'block';
+            if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        });
+    </script>
+</body>
+</html>
+
